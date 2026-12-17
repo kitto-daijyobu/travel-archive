@@ -1,0 +1,181 @@
+/* ===== Archive · 여행 앱 =====
+   흰 바탕 + 검정 + 남색 하나. 모서리는 네모 (떠 있는 + 버튼만 동그라미). 개수·진행 숫자는 넣지 않아요. */
+:root {
+  --ink: #1E1E1E;
+  --navy: #14244A;
+  --muted: #6B6B6B;
+  --soft: #F3F3F3;
+  --line: 1px solid #1E1E1E;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --title: 'Montserrat', 'IBM Plex Sans KR', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #FFFFFF; }
+body {
+  font-family: 'IBM Plex Sans KR', system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+#app {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.mono { font-family: var(--mono); }
+.navy { color: var(--navy); }
+.lab { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; color: var(--navy); }
+.ttl { font-family: var(--title); font-weight: 800; }
+.icon-btn {
+  width: 44px; height: 44px; flex-shrink: 0; border: none; background: none; padding: 0;
+  display: flex; align-items: center; justify-content: center; color: var(--ink);
+}
+.sq-add {
+  width: 44px; height: 44px; border: none; background: var(--navy); color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+}
+.flag { display: block; flex-shrink: 0; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); background: var(--soft); }
+.soon { padding: 48px 20px; color: var(--muted); font-size: 14px; }
+
+/* ----- 로그인 ----- */
+.login { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 40px 28px; }
+.login h1 { margin: 0; font-size: 40px; }
+.btn-main {
+  height: 54px; border: none; background: var(--navy); color: #FFFFFF;
+  font-family: var(--title); font-size: 15px; font-weight: 800; letter-spacing: 0.08em;
+}
+.btn-main:disabled { opacity: 0.35; cursor: default; }
+.note { font-size: 13px; color: var(--muted); }
+
+/* ----- 목록 (ARCHIVE) ----- */
+.list { flex: 1; position: relative; padding: calc(env(safe-area-inset-top) + 36px) 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; }
+.archive-btn {
+  margin: 0; padding: 0; min-height: 44px; border: none; background: none;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--title); font-size: 28px; font-weight: 800; letter-spacing: 0.01em;
+}
+.menu {
+  position: absolute; z-index: 5; left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 86px);
+  background: #FFFFFF; border: var(--line); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  display: flex; flex-direction: column;
+}
+.menu > button {
+  min-height: 60px; padding: 0 16px; border: none; border-bottom: var(--line); background: none; text-align: left;
+  display: flex; align-items: center; gap: 14px;
+}
+.menu > button .lab { width: 64px; }
+.menu .menu-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; min-height: 48px; }
+.menu .menu-foot button { border: none; background: none; padding: 8px 0; font-size: 13px; }
+
+.pass { text-align: left; border: none; padding: 0; background: #FFFFFF; display: flex; flex-direction: column;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 22px rgba(0, 0, 0, 0.07); }
+.pass-cover { height: 92px; background: var(--soft); }
+.pass-body { padding: 16px 20px 0; }
+.pass-rule { height: 1px; background: var(--ink); margin: 12px 0; }
+.pass-row { display: flex; justify-content: space-between; align-items: center; }
+.pass-row > :last-child { width: 46%; }
+.code { font-family: var(--title); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -0.01em; }
+.code.long { font-size: 30px; }
+.pass-info { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; margin-top: 18px; padding-bottom: 16px; }
+.pass-info .val { font-family: var(--mono); font-size: 15px; font-weight: 500; margin-top: 4px; color: var(--navy); }
+.pass-tear { border-top: 1px dashed var(--ink); padding: 12px 20px 14px; display: flex; justify-content: center; }
+
+.stub { border: none; padding: 0; text-align: left; background: #FFFFFF; display: flex;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.06); }
+.stub-main { flex: 1; min-width: 0; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.stub-main b { font-size: 16px; }
+.stub-dday { width: 84px; border-left: 1px dashed var(--ink); display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--navy); }
+.past { display: flex; flex-direction: column; margin-top: 8px; border-top: var(--line); }
+.past > button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; border: none; border-bottom: var(--line);
+  background: none; text-align: left; }
+.past .place { flex: 1; font-size: 15px; }
+.first-trip { min-height: 140px; border: 1px dashed var(--ink); background: none; font-size: 15px; }
+
+/* ----- 여행 상세 ----- */
+.trip-head { flex-shrink: 0; padding: calc(env(safe-area-inset-top) + 36px) 12px 12px; display: flex; align-items: center; gap: 8px; }
+.trip-head h1 { margin: 0; font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trip-head .meta { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.trip-head .dday { flex-shrink: 0; font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--navy); }
+.tabs { flex-shrink: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--line); border-bottom: var(--line); }
+.tabs button { height: 44px; border: none; background: none; font-size: 15px; }
+.tabs button[aria-current='page'] { color: var(--navy); font-weight: 700; box-shadow: inset 0 -3px 0 var(--navy); }
+.subtabs { flex-shrink: 0; display: flex; gap: 18px; padding: 4px 20px 0; font-size: 14px; }
+.subtabs button { border: none; background: none; padding: 8px 0; }
+.subtabs button[aria-current='page'] { color: var(--navy); font-weight: 700; }
+
+.days { flex-shrink: 0; display: flex; gap: 6px; padding: 10px 20px 12px; overflow-x: auto; }
+.days button { width: 54px; height: 54px; flex-shrink: 0; border: var(--line); background: #FFFFFF;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.days button .m { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; }
+.days button .d { font-family: var(--title); font-size: 18px; font-weight: 800; line-height: 1; }
+.days button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+
+.timeline { flex: 1; position: relative; padding: 8px 20px 60px; }
+.timeline::before { content: ''; position: absolute; left: 86px; top: 22px; bottom: 0; width: 2px; background: var(--navy); }
+.plan { display: flex; padding: 4px 0 18px; position: relative; }
+.plan .time { width: 56px; flex-shrink: 0; padding-top: 11px; font-family: var(--mono); font-size: 15px; font-weight: 600; line-height: 22px; color: var(--navy); }
+.plan .dot { width: 22px; flex-shrink: 0; display: flex; justify-content: center; padding-top: 17px; }
+.plan .dot span { width: 10px; height: 10px; border-radius: 5px; background: var(--navy); box-shadow: 0 0 0 3px #FFFFFF; }
+.plan .body { flex: 1; min-width: 0; padding-left: 6px; display: flex; flex-direction: column; }
+.plan-btn { min-height: 48px; padding: 10px 4px; border: none; background: none; text-align: left; display: flex; align-items: flex-start; gap: 8px; }
+.plan-btn .t { font-size: 16px; font-weight: 700; line-height: 22px; display: block; }
+.plan-btn .p { font-size: 13px; display: block; }
+.badge { flex-shrink: 0; margin-top: 2px; font-size: 12px; font-weight: 500; padding: 1px 7px; border: 1px solid var(--navy); color: var(--navy); white-space: nowrap; }
+.badge.done { background: var(--navy); color: #FFFFFF; }
+.panel { margin: 2px 4px 0; border: var(--line); padding: 12px; display: grid; grid-template-columns: 20px minmax(0, 1fr);
+  row-gap: 8px; column-gap: 6px; align-items: start; font-size: 13px; color: var(--navy); }
+.panel svg { margin-top: 2px; }
+.panel .yen { font-family: var(--mono); font-size: 14px; font-weight: 600; line-height: 18px; text-align: center; }
+.resv { display: flex; gap: 14px; flex-wrap: wrap; }
+.resv button { min-height: 32px; padding: 0; border: none; background: none; font-size: 13px; color: var(--navy);
+  display: flex; align-items: center; gap: 6px; }
+.resv i { width: 14px; height: 14px; border: 1.5px solid var(--navy); background: #FFFFFF; }
+.resv button[aria-pressed='true'] i { background: var(--navy); }
+.panel-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 16px; border-top: 1px dashed var(--ink); padding-top: 4px; }
+.panel-actions button { border: none; background: none; padding: 8px 0; font-size: 13px; color: var(--ink); }
+.round-add { position: relative; margin-left: 45px; width: 44px; height: 44px; border-radius: 22px; border: none;
+  background: var(--navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+
+/* ----- 새 여행 / 입력 ----- */
+.page-head { flex-shrink: 0; padding: calc(env(safe-area-inset-top) + 36px) 12px 12px; display: flex; align-items: center; gap: 6px; border-bottom: var(--line); }
+.page-head h1 { margin: 0; flex: 1; font-size: 24px; }
+.form { flex: 1; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 26px; }
+.form section { display: flex; flex-direction: column; gap: 10px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; }
+.seg button { height: 56px; border: var(--line); background: #FFFFFF; font-size: 16px; }
+.seg button + button { border-left: none; }
+.seg button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #FFFFFF; font-weight: 700; }
+.field { width: 100%; height: 52px; padding: 0 14px; border: var(--line); border-radius: 0; background: #FFFFFF; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
+.field:focus { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+select.field { padding-right: 36px; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2314244A%27 stroke-width=%272.4%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E") no-repeat right 12px center; }
+textarea.field { height: 80px; padding: 12px 14px; resize: vertical; }
+.sugg { display: flex; flex-direction: column; }
+.sugg button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 4px; border: none; border-bottom: var(--line); background: none; text-align: left; font-size: 15px; }
+.sugg button span { flex: 1; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; border: var(--line); }
+.dates label { padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.dates label + label { border-left: 1px dashed var(--ink); }
+.dates input { border: none; padding: 0; background: none; font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--navy); outline: none; min-height: 28px; }
+.stay-out { align-self: flex-end; font-family: var(--title); font-weight: 800; font-size: 22px; color: var(--navy); min-height: 28px; }
+.form-foot { flex-shrink: 0; padding: 12px 20px calc(env(safe-area-inset-bottom) + 24px); display: flex; flex-direction: column; gap: 4px; }
+.btn-text { height: 44px; border: none; background: none; font-size: 14px; }
+
+/* ----- 아래에서 올라오는 칸 ----- */
+.sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.32); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto; background: #FFFFFF; border-top: var(--line);
+  padding: 18px 20px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; }
+.sheet h2 { margin: 0 0 4px; font-size: 18px; }
+.sheet label { display: flex; flex-direction: column; gap: 6px; }
+.sheet .acts { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 6px; }
+.sheet .acts button { height: 50px; border: var(--line); background: #FFFFFF; font-size: 15px; }
+.sheet .acts .btn-main { border: none; }
+.sheet-list button { width: 100%; min-height: 52px; border: none; border-bottom: var(--line); background: none; text-align: left; font-size: 15px; padding: 0 4px; }

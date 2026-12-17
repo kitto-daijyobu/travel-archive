@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Archive",
+  "short_name": "Archive",
+  "description": "나의 여행 기록",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
