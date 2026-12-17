@@ -1,7 +1,7 @@
 // ===== 오프라인 도우미 (서비스 워커) =====
 // 앱 파일을 기기에 저장해 두고, 인터넷이 끊겨도 앱이 열리게 해요.
 // 여행 데이터는 Firebase가 따로 기기에 저장해 줘요.
-const CACHE = 'archive-v1';
+const CACHE = 'archive-v2';
 
 const APP_FILES = [
   './',
@@ -10,6 +10,8 @@ const APP_FILES = [
   './app.js',
   './cloud.js',
   './places.js',
+  './prep.js',
+  './defaults.js',
   './firebase-config.js',
   './manifest.webmanifest',
   './icons/icon.svg',

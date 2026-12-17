@@ -1,9 +1,10 @@
 // ===== Archive · 여행 앱 =====
-// 1단계: 로그인, 여행 목록(ARCHIVE), 새 여행 만들기, 여행 상세(상단바), 상세 일정.
-import { watchAuth, login, logout, useAccount, watchTrips, watchPlans, remote } from './cloud.js';
+// 로그인, 여행 목록(ARCHIVE), 새 여행 만들기, 여행 상세(상단바), 상세 일정, 준비 탭.
+import { watchAuth, login, logout, useAccount, watchTrips, watchPlans, watchItems, remote } from './cloud.js';
 import { COUNTRIES, CITIES, countryOf } from './places.js';
+import * as prep from './prep.js';
 
-const APP_VERSION = { version: '0.1.0', updated: '2026-12-18 02:21' };
+const APP_VERSION = { version: '0.2.0', updated: '2026-12-18 02:39' };
 
 // 시험 모드: 내 컴퓨터(localhost)에서 주소 끝에 ?demo를 붙이면, 로그인 없이 예시 여행으로 화면을 확인해요.
 // 저장소에는 아무것도 쓰지 않아요.
@@ -16,8 +17,16 @@ const demoApi = {
   savePlan: async (tid, p) => { demoPlans[tid] = [...(demoPlans[tid] || []).filter((x) => x.id !== p.id), p]; demoPlans.cb(); },
   updatePlan: async (tid, id, f) => { demoPlans[tid] = demoPlans[tid].map((x) => (x.id === id ? { ...x, ...f } : x)); demoPlans.cb(); },
   deletePlan: async (tid, id) => { demoPlans[tid] = demoPlans[tid].filter((x) => x.id !== id); demoPlans.cb(); },
+  updateTrip: async (id, f) => { S.trips = S.trips.map((x) => (x.id === id ? { ...x, ...f } : x)); render(); },
+  watchItems: (id, cb) => { demoItems.cb = () => cb([...(demoItems[id] ||= [])]); demoItems.cb(); return () => {}; },
+  seedPrep: async (tid, groups, items) => { demoItems[tid] = items; await demoApi.updateTrip(tid, { groups }); demoItems.cb?.(); },
+  saveItem: async (tid, it) => { demoItems[tid] = [...(demoItems[tid] || []).filter((x) => x.id !== it.id), it]; demoItems.cb(); },
+  updateItem: async (tid, id, f) => { demoItems[tid] = demoItems[tid].map((x) => (x.id === id ? { ...x, ...f } : x)); demoItems.cb(); },
+  deleteItem: async (tid, id) => { demoItems[tid] = demoItems[tid].filter((x) => x.id !== id); demoItems.cb(); },
+  deleteItems: async (tid, ids) => { demoItems[tid] = demoItems[tid].filter((x) => !ids.includes(x.id)); demoItems.cb(); },
 };
-const api = DEMO ? demoApi : { ...remote, watchPlans };
+const demoItems = {};
+const api = DEMO ? demoApi : { ...remote, watchPlans, watchItems };
 
 const $app = document.getElementById('app');
 const S = {
@@ -30,8 +39,13 @@ const S = {
   sheet: null, // 아래에서 올라오는 칸
   stopTrips: null,
   stopPlans: null,
+  stopItems: null,
   plansFor: null,
+  items: [],
+  adding: null, // { list, group } 항목을 적는 중인 묶음
+  swiped: null, // 옆으로 밀어서 '삭제'가 보이는 항목
 };
+
 
 // ----- 작은 도구 -----
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -109,6 +123,7 @@ function render() {
   $app.innerHTML = html + sheetView();
   if (v.name === 'new') bindTripForm();
   if (S.sheet?.kind === 'plan') bindPlanForm();
+  if (v.name === 'trip' && v.tab === 'prep') prep.afterRender();
 }
 
 function loginView() {
@@ -267,12 +282,16 @@ async function saveTrip() {
     from: F.from,
     to: F.to,
     createdAt: F.createdAt || Date.now(),
+    ...(F.groups ? { groups: F.groups } : {}),
   };
   const wasEditing = Boolean(F.id);
   F = null;
   S.view = wasEditing ? { ...S.view, name: 'trip', tripId: t.id } : { name: 'list' };
   render();
-  try { await api.saveTrip(t); } catch (e) { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); console.error(e); }
+  try {
+    await api.saveTrip(t);
+    if (!wasEditing) await prep.seed(t); // 새 여행에는 기본 목록을 넣어요
+  } catch (e) { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); console.error(e); }
 }
 
 // ----- 여행 상세 -----
@@ -290,7 +309,10 @@ function tripView() {
   const t = currentTrip();
   if (!t) return `<div class="soon">여행을 불러오는 중…</div>`;
   const v = S.view;
-  const body = v.tab === 'plan' && v.sub === 'detail' ? timelineView(t) : `<div class="soon">다음 단계에서 만들어요.</div>`;
+  const body =
+    v.tab === 'plan' && v.sub === 'detail' ? timelineView(t)
+    : v.tab === 'prep' ? prep.view(t, v.sub)
+    : `<div class="soon">다음 단계에서 만들어요.</div>`;
   return `<div class="trip-head">
       <button class="icon-btn" data-act="go-list" aria-label="목록으로">${I.back}</button>
       ${flag(t.country)}
@@ -347,6 +369,7 @@ function planView(t, p) {
 function sheetView() {
   const sh = S.sheet;
   if (!sh) return '';
+  if (sh.kind.startsWith('prep')) return prep.sheet(sh);
   if (sh.kind === 'trip-menu') {
     return `<div class="sheet-bg" data-act="close-sheet"><div class="sheet sheet-list" role="dialog" aria-label="여행 메뉴">
       <button data-act="edit-trip">여행 고치기</button>
@@ -409,6 +432,7 @@ $app.addEventListener('click', async (e) => {
   const act = el.dataset.act;
   const id = el.dataset.id;
   const t = currentTrip();
+  if (act.startsWith('prep-')) { prep.click(act, el, t); return; }
 
   switch (act) {
     case 'login':
@@ -483,9 +507,20 @@ function openTrip(id) {
     S.plans = [];
     S.plansFor = id;
     S.stopPlans = api.watchPlans(id, (plans) => { S.plans = plans; if (S.view.name === 'trip' && !S.sheet) render(); }, console.error);
+    S.stopItems?.();
+    S.items = [];
+    S.stopItems = api.watchItems(id, (items) => {
+      S.items = items;
+      // 1단계 때 만든 여행처럼 기본 목록이 아직 없으면 한 번 넣어요
+      const trip = S.trips.find((x) => x.id === id);
+      if (trip && !trip.groups && !items.length) prep.seed(trip).catch(console.error);
+      if (S.view.name === 'trip' && !S.sheet) render();
+    }, console.error);
   }
   render();
 }
+
+prep.init({ S, api, render, esc, newId, I, currentTrip });
 
 // ===== 시작 =====
 if (DEMO) {
@@ -504,6 +539,7 @@ if (DEMO) {
   render();
 } else watchAuth((user) => {
   S.stopTrips?.();
+  S.stopItems?.();
   S.stopPlans?.();
   S.plansFor = null;
   S.user = user;
